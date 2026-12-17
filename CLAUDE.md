@@ -24,3 +24,4 @@ The ZAP-Hosting VPS (Debian 13, Ashburn, 147.189.170.175) checks `main` every 5 
 - `docs/blueprints/003-sync-claude-version.md`: blueprint for bringing the server copy up to the Claude version.
 - `docs/blueprints/004-advanced-ui-customize.md`: blueprint for the advanced UI and Customize screen.
 - `docs/blueprints/004-play-vs-claude.md`: blueprint for the vs Claude mode and its built-in fallback coach.
+- `docs/blueprints/005-online-hub-leaderboard.md`: blueprint for gamertags, ratings, who's online, open games and the leaderboard.

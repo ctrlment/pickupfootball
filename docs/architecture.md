@@ -26,3 +26,9 @@
 
 - Before each down the page sends the situation to Claude through the artifact `sample` capability and gets back a play, target, lob or bullet and throw delay on offense, or a coverage on defense, plus a trash-talk line.
 - Where `sample` is missing (the server copy), unavailable or slow, a built-in coach makes the call from down, distance and the player's throw tendencies.
+
+## Online hub (server only)
+
+- Players are identified by a random key kept in the browser; the server stores a hash-based id, a unique gamertag and an Elo rating in `/var/lib/pickup/league.json`.
+- API: `POST /api/hello`, `/api/ping`, `/api/lobby`, `/api/game`, `/api/board`, `/api/result`.
+- The host advertises open games every 3 s and reports results at game over; the server validates and updates ratings, records and the results feed.

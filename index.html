@@ -158,10 +158,17 @@ tr.me td{color:var(--y);font-weight:700}
 .bars .tr{height:24px;min-width:0;padding:0 6px;border-radius:12px;font-size:12px;border-width:1px}
 .bars .tr:disabled{opacity:.35}
 .coins{color:var(--y);font-family:Oswald,sans-serif!important;font-size:20px!important}
+.feed{font-family:system-ui,sans-serif;font-size:13px;opacity:.85;margin:6px 0 0}
+.onl{font-size:17px!important;font-family:Oswald,sans-serif!important}
+.onl b{color:#3ddc97}
+.chk{display:flex;align-items:center;gap:8px;justify-content:center;font-size:14px}
+.chk input{width:20px;height:20px}
+#vBoard table{font-size:15px}
 </style>
 <div id="menu" class="ov"><div class="panel">
 <div id="vMain">
 <h1>PICKUP <em>FOOTBALL</em></h1>
+<p id="feed" class="feed hidden"></p>
 <div class="modes" id="modes"><button data-m="7" class="on">7 v 7<small>Full squad</small></button><button data-m="3">3 v 3<small>QB + 2 receivers</small></button></div>
 <div class="grid">
 <button class="mb" data-go="quick">Quick game<small>vs a random crew</small></button>
@@ -196,8 +203,10 @@ tr.me td{color:var(--y);font-weight:700}
 <div id="vRoster" class="hidden"><h2>Roster</h2><p>Your players earn XP in solo games and seasons. Every 100 XP is a level and a ratings bump. Ratings are switched off online so games stay fair. Spend coins from wins, daily challenges and badges to train any rating.</p><p class="coins" id="coinL"></p><div class="ros" id="rosL"></div><div class="btns"><button class="b" id="rosReset">Reset roster</button><button class="b" data-back="1">Back</button></div></div>
 <div id="vStats" class="hidden"><h2>Career stats</h2><div id="carB"></div><div class="btns"><button class="b" id="carReset">Reset stats</button><button class="b" data-back="1">Back</button></div></div>
 <div id="vSeason" class="hidden"><h2 id="seH">Season</h2><p id="seSub"></p><div id="seBody"></div><div class="btns" id="seBtns"></div></div>
+<div id="vBoard" class="hidden"><h2>Leaderboard</h2><p>Ranked by skill rating. Beat higher-rated players to climb faster.</p><div id="bBody"></div><div class="btns"><button class="b" id="bBack">Back</button></div></div>
 <div id="vOnline" class="hidden">
 <h2>Play online</h2>
+<div id="oHub" class="hidden"><div id="oTag" class="hidden"><label>Your gamertag<input id="oTagIn" maxlength="16" autocomplete="off" placeholder="3 to 16 letters"></label><div class="btns"><button class="b go" id="oTagSave">Save gamertag</button></div><p id="oTagMsg" class="stat"></p></div><p class="onl"><b id="oOn">0</b> online · <span id="oWho"></span></p><p id="oMe" class="lv"></p><p class="lab">Open games</p><div class="lobby" id="oGames"></div><div class="btns"><button class="b" id="oBoard">Leaderboard</button></div><label class="chk"><input type="checkbox" id="oPriv"> Private game (code only)</label></div>
 <p id="oInfo">One player hosts and the others join with the code. Up to 6 players can split across both teams, or all team up against the computer. Everyone needs access to this page (share it from Claude) and has to be signed in.</p>
 <div id="oIdle"><div class="btns"><button class="b go" id="oHost">Host a game</button></div>
 <div class="join"><input id="oCode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Game code"><button class="b" id="oJoin">Join</button></div></div>
@@ -1007,7 +1016,7 @@ if(e.code==='Escape'&&!$('pz').classList.contains('hidden'))openPause();
 });
 addEventListener('keyup',e=>{if(KM[e.code])K[KM[e.code]]=false;const dg=/^Digit([1-6])$/.exec(e.code);if(dg&&KT[dg[1]]){const lob=performance.now()-KT[dg[1]]>=280;delete KT[dg[1]];TH={aim:true};fireThrow(+dg[1],lob);TH=null}});
 
-function show(id){for(const v of ['vMain','vTeam','vSeason','vOnline','vRoster','vStats'])$(v).classList.toggle('hidden',v!==id);$('menu').classList.remove('hidden');$('over').classList.add('hidden');$('pause').classList.add('hidden')}
+function show(id){for(const v of ['vMain','vTeam','vSeason','vOnline','vRoster','vStats','vBoard'])$(v).classList.toggle('hidden',v!==id);$('menu').classList.remove('hidden');$('over').classList.add('hidden');$('pause').classList.add('hidden')}
 function toMenu(){if(NET)NET.leave();S.phase='title';ONLINE=false;GUEST=false;LT='H';CT.A='cpu';CT.H='human';GAME=null;S.cpuMul=1;S.rp=null;S.kick=null;S.celeb=null;S.hot={H:false,A:false};$('cmt').classList.remove('on');$('rpl').classList.add('hidden');TEAMS.H=MY;TEAMS.A=LEAGUE[0];HUM=[newHum('me','H')];ME=HUM[0];setMode(MODE);teamLooks();setPossession('H');S.los=START;S.score={H:0,A:0};align();HUM[0].p=null;S.camSnap=true;hud();$('net').textContent='';refreshMain();show('vMain');crowdLevel()}
 function segs(id,list,cur,cb){const e=$(id);e.innerHTML=list.map(([v,l])=>`<button data-v="${v}" class="${v===cur?'on':''}">${l}</button>`).join('');e.onclick=ev=>{const b=ev.target.closest('button');if(b)cb(b.dataset.v)}}
 function savePref(){LS.set('pf_prefs',PREF);refreshMain();crowdLevel();$('pSnd').textContent=PREF.snd?'Sound on':'Sound off';$('pCam').textContent='Camera: '+CAMS.find(c=>c[0]===PREF.cam)[1]}
@@ -1023,7 +1032,7 @@ segs('oCam',CAMS,PREF.cam,v=>{PREF.cam=v;savePref();S.camSnap=true});
 }
 const rec=t=>`${t.w}-${t.l}`;
 document.querySelectorAll('#modes button').forEach(b=>b.addEventListener('click',()=>{setMode(+b.dataset.m);setPossession('H');align();S.camSnap=true;refreshMain()}));
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='claude')startGame({opp:CLAUDE_T,claude:true});if(g==='quick')startGame({opp:LEAGUE[Math.floor(Math.random()*LEAGUE.length)]});if(g==='team')openTeam();if(g==='season')openSeason();if(g==='stats')openStats();if(g==='roster')openRoster();if(g==='drill')startGame({opp:LEAGUE[3],drill:true});if(g==='daily'){const dy=daily();startGame({opp:dy.opp,wx:dy.wx,mode:dy.mode,daily:dy,diff:dy.diff})}if(g==='online'){show('vOnline');netUI('idle','')}}));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='claude')startGame({opp:CLAUDE_T,claude:true});if(g==='quick')startGame({opp:LEAGUE[Math.floor(Math.random()*LEAGUE.length)]});if(g==='team')openTeam();if(g==='season')openSeason();if(g==='stats')openStats();if(g==='roster')openRoster();if(g==='drill')startGame({opp:LEAGUE[3],drill:true});if(g==='daily'){const dy=daily();startGame({opp:dy.opp,wx:dy.wx,mode:dy.mode,daily:dy,diff:dy.diff})}if(g==='online'){show('vOnline');netUI('idle','');lgOpen()}}));
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>{refreshMain();show('vMain')}));
 
 function startGame(o){
@@ -1046,7 +1055,7 @@ function careerAdd(won,my,opp){
 CAR.gp++;won?CAR.w++:CAR.l++;
 if(!ONLINE&&S.gs){for(const k of ['att','comp','pyd','ptd','int','ryd','dint','tags'])CAR[k]+=S.gs[k];CAR.bestPyd=Math.max(CAR.bestPyd,S.gs.pyd);CAR.long=Math.max(CAR.long,S.gs.long)}
 if(won)CAR.bestMargin=Math.max(CAR.bestMargin,my-opp);
-if(ONLINE){const k=TEAMS[other(LT)].n.slice(0,16);const r=CAR.online[k]||{w:0,l:0};won?r.w++:r.l++;CAR.online[k]=r}
+if(ONLINE){lgReport();lgAfterGame();const k=TEAMS[other(LT)].n.slice(0,16);const r=CAR.online[k]||{w:0,l:0};won?r.w++:r.l++;CAR.online[k]=r}
 LS.set('pf_career',CAR);
 }
 function gameOver(){
@@ -1156,6 +1165,58 @@ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(!m||typeof m!
 ws.onerror=()=>done(null);ws.onclose=()=>{for(const k in peersM)delete peersM[k]};setTimeout(()=>done(null),6000)})}
 async function roomApi(){try{if(window.claude&&typeof window.claude.use==='function')return await window.claude.use('room');if(ON_SERVER)return await wsRoomApi();return null}catch(e){return null}}
 if(ON_SERVER)$('oInfo').textContent='One player hosts and the others join with the code. Up to 6 players can split across both teams, or all team up against the computer. Just send friends this page\'s link: no account needed.';
+const LG={key:null,tag:'',me:null,board:null,lobby:null,feed:[],pingT:0,advT:0,priv:false};
+if(ON_SERVER){LG.key=LS.get('pf_key',null);if(typeof LG.key!=='string'||!/^[A-Za-z0-9]{24}$/.test(LG.key)){const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';LG.key=Array.from(crypto.getRandomValues(new Uint32Array(24)),n=>A[n%A.length]).join('');LS.set('pf_key',LG.key)}LG.tag=String(LS.get('pf_tag','')||'').slice(0,16)}
+const lgName=n=>String(n||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,16);
+async function lgApi(p,b){try{const r=await fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({key:LG.key},b||{}))});const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,j}}catch(e){return {ok:false,status:0,j:{}}}}
+async function lgHello(name){const r=await lgApi('/api/hello',name?{name}:{});if(r.ok&&r.j&&r.j.pid){LG.me=r.j;LG.tag=r.j.name;LS.set('pf_tag',LG.tag)}return r}
+async function lgRefresh(){const r=await lgApi('/api/lobby');if(r.ok){LG.lobby=r.j;LG.feed=Array.isArray(r.j.feed)?r.j.feed:[];lgPaint()}}
+const lgAgo=ts=>{const s=Math.max(0,Math.round((Date.now()-ts)/1000));return s<60?'just now':s<3600?`${Math.round(s/60)} min ago`:s<86400?`${Math.round(s/3600)} h ago`:`${Math.round(s/86400)} d ago`};
+const lgRes=f=>`${(f.h||[]).map(lgName).join(' & ')} ${+f.sH||0}–${+f.sA||0} ${(f.a||[]).map(lgName).join(' & ')}`;
+function lgPaint(){
+if(!ON_SERVER)return;const L=LG.lobby||{};const on=Array.isArray(L.online)?L.online:[];const games=Array.isArray(L.games)?L.games:[];
+const f=LG.feed[0];$('feed').classList.toggle('hidden',!f);if(f)$('feed').textContent=`Latest: ${lgRes(f)} · ${lgAgo(+f.ts||0)}`;
+const oh=document.querySelector('[data-go="online"] small');if(oh)oh.textContent=`${on.length} online now`;
+$('oOn').textContent=on.length;$('oWho').textContent=on.slice(0,12).map(p=>lgName(p.name)).join(', ')||'Nobody else yet';
+$('oMe').textContent=LG.me?`You: ${LG.me.name} · rating ${Math.round(LG.me.r)} · ${LG.me.w}-${LG.me.l}`:'';
+$('oGames').innerHTML=games.length?games.map(g=>`<div><span>${esc(lgName(g.host))}'s game · ${+g.mode===3?'3v3':'7v7'} · ${clamp(+g.players||1,1,6)}/6</span><button class="b sm on" data-code="${esc(String(g.code).replace(/[^A-Z0-9]/g,'').slice(0,4))}">JOIN</button></div>`).join(''):'<p>No open games right now. Host one and it shows up here.</p>';
+}
+function lgOpen(){
+if(!ON_SERVER)return;$('oHub').classList.remove('hidden');const need=!LG.tag;$('oTag').classList.toggle('hidden',!need&&!!LG.me);$('oTagIn').value=LG.tag||'';$('oTagMsg').textContent='';
+if(LG.tag&&!LG.me)lgHello(LG.tag).then(r=>{if(r.ok){$('oTag').classList.add('hidden');lgPaint()}else if(r.status===409){$('oTag').classList.remove('hidden');$('oTagMsg').textContent='That gamertag was taken. Pick another.'}});
+lgRefresh();
+}
+function lgNeedTag(){if(!ON_SERVER||LG.me)return false;$('oTag').classList.remove('hidden');$('oTagMsg').textContent='Pick a gamertag first.';$('oTagIn').focus();return true}
+async function lgBoard(){show('vBoard');$('bBody').innerHTML='<p>Loading…</p>';const r=await lgApi('/api/board');if(!r.ok){$('bBody').innerHTML='<p>Could not load the leaderboard. Try again in a moment.</p>';return}
+const top=Array.isArray(r.j.top)?r.j.top:[],me=r.j.me;
+const row=(p,i,mine)=>`<tr class="${mine?'me':''}"><td>${i}</td><td>${esc(lgName(p.name))}</td><td>${Math.round(+p.r||0)}</td><td>${+p.w||0}-${+p.l||0}</td><td>${+p.gp?Math.round((+p.pf||0)/(+p.gp)):0}</td></tr>`;
+let h=`<table><thead><tr><th>#</th><th>Player</th><th>Rating</th><th>W-L</th><th>Pts/G</th></tr></thead><tbody>${top.map((p,i)=>row(p,i+1,me&&p.pid===me.pid)).join('')||'<tr><td></td><td>No ranked games yet</td><td></td><td></td><td></td></tr>'}</tbody></table>`;
+if(me&&me.rank&&me.rank>top.length)h+=`<table><tbody>${row(me,me.rank,true)}</tbody></table>`;
+if(me&&!me.gp)h+='<p>Play an online game with players on both teams to get ranked.</p>';
+const fd=Array.isArray(r.j.feed)?r.j.feed:[];if(fd.length)h+=`<p class="lab">Recent results</p><div class="lobby">${fd.slice(0,10).map(f=>`<div><span>${esc(lgRes(f))}</span><small>${lgAgo(+f.ts||0)}</small></div>`).join('')}</div>`;
+$('bBody').innerHTML=h}
+function lgTick(now){
+if(!ON_SERVER||!LG.me)return;
+if(now-LG.pingT>20000){LG.pingT=now;lgApi('/api/ping');if(!$('vOnline').classList.contains('hidden')||!$('vMain').classList.contains('hidden'))lgRefresh()}
+if(NET&&NET.role==='host'&&now-LG.advT>3000){LG.advT=now;lgApi('/api/game',{code:NET.code,mode:MODE,players:NET.lobby.length,private:LG.priv,started:!!NET.started})}
+}
+function lgReport(){
+if(!ON_SERVER||!ONLINE||GUEST||!NET||!LG.me)return;
+const H=HUM.filter(h=>h.team==='H').map(h=>h.pid),A=HUM.filter(h=>h.team==='A').map(h=>h.pid);
+if(!H.length||!A.length||[...H,...A].some(p=>!p))return;
+NET.gn=(NET.gn||0)+1;lgApi('/api/result',{gid:`${NET.gid}-${NET.gn}`,H,A,sH:S.score.H,sA:S.score.A,mode:MODE});
+}
+function lgAfterGame(){
+if(!ON_SERVER||!ONLINE||!LG.me)return;const before=LG.me.r;
+setTimeout(()=>lgHello().then(r=>{if(!r.ok||!LG.me)return;const d=Math.round(LG.me.r-before);const e=document.createElement('p');e.className='lv';e.textContent=d?`Rating ${Math.round(LG.me.r)} (${d>0?'+':''}${d})`:`Rating ${Math.round(LG.me.r)}`;$('ovX').appendChild(e)}),2500);
+}
+$('oTagSave').addEventListener('click',async()=>{const n=lgName($('oTagIn').value);if(n.length<3){$('oTagMsg').textContent='Use 3 to 16 letters or numbers.';return}$('oTagMsg').textContent='Saving…';const r=await lgHello(n);if(r.ok){$('oTag').classList.add('hidden');lgPaint();lgRefresh()}else $('oTagMsg').textContent=r.status===409?'That gamertag is taken. Try another.':'Could not save. Try again.'});
+$('oTagIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('oTagSave').click()});
+$('oGames').addEventListener('click',e=>{const b=e.target.closest('[data-code]');if(!b||lgNeedTag())return;openNet('guest',b.dataset.code)});
+$('oPriv').addEventListener('change',e=>{LG.priv=!!e.target.checked});
+$('oBoard').addEventListener('click',lgBoard);
+$('bBack').addEventListener('click',()=>{show('vOnline');lgOpen()});
+if(ON_SERVER){$('oHub').classList.remove('hidden');if(LG.tag)lgHello(LG.tag).then(()=>lgRefresh());else lgRefresh()}
 function genCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
 async function openNet(role,code){
 netUI(role==='host'?'wait':'idle','Connecting…');if(role==='host'){$('oShow').textContent=code;$('oLob').innerHTML='';$('oStart').classList.add('hidden')}
@@ -1165,8 +1226,8 @@ let r;try{r=await api.join('pf-'+code.toLowerCase())}catch(e){netUI('idle','Coul
 NET={r,role,code,seq:0,acts:[],started:false,me:null,sentAt:0,lobby:[],lastHostT:performance.now(),
 queue(a){this.acts.push([++this.seq,a]);if(this.acts.length>8)this.acts.shift()},
 leave(){try{r.leave()}catch(e){}NET=null}};
-if(role==='host'){NET.lobby=[{id:'me',label:MY.a,team:'H',t:MY}];r.presence({role:'host',mode:MODE,lobby:[]}).catch(()=>{});netUI('wait','Waiting for friends to join with this code…')}
-else{r.presence({role:'guest',team:MY,i:{x:0,y:0,sp:false},acts:[],hb:0}).catch(()=>{});netUI('idle',`Looking for game ${code}…`)}
+if(role==='host'){NET.lobby=[{id:'me',label:LG.tag||MY.a,team:'H',t:MY,pid:LG.me&&LG.me.pid}];NET.gid=genCode()+genCode()+genCode();r.presence({role:'host',mode:MODE,lobby:[]}).catch(()=>{});netUI('wait','Waiting for friends to join with this code…')}
+else{r.presence({role:'guest',team:MY,tag:LG.tag,pid:LG.me&&LG.me.pid,i:{x:0,y:0,sp:false},acts:[],hb:0}).catch(()=>{});netUI('idle',`Looking for game ${code}…`)}
 }
 function renderLobby(){
 const L=NET.lobby,box=$('oLob');
@@ -1176,14 +1237,14 @@ const h=L.filter(p=>p.team==='H').length,a=L.length-h;$('oStat').textContent=a?`
 }
 const TEAMS_COL=t=>t==='H'?'#1f6feb':'#e63946';
 $('oLob').addEventListener('click',e=>{const b=e.target.closest('[data-li]');if(!b||!NET||NET.role!=='host')return;const p=NET.lobby[+b.dataset.li];if(!p)return;p.team=p.team==='H'?'A':'H';renderLobby()});
-$('oHost').addEventListener('click',()=>openNet('host',genCode()));
-$('oJoin').addEventListener('click',()=>{const c=$('oCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4){netUI('idle','Enter the 4-character code from your friend.');return}openNet('guest',c)});
+$('oHost').addEventListener('click',()=>{if(lgNeedTag())return;openNet('host',genCode())});
+$('oJoin').addEventListener('click',()=>{if(lgNeedTag())return;const c=$('oCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4){netUI('idle','Enter the 4-character code from your friend.');return}openNet('guest',c)});
 $('oCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('oJoin').click()});
-$('oBack').addEventListener('click',()=>{if(NET)NET.leave();refreshMain();show('vMain')});
+$('oBack').addEventListener('click',()=>{if(NET&&NET.role==='host'&&ON_SERVER)lgApi('/api/game',{code:NET.code,started:true});if(NET)NET.leave();refreshMain();show('vMain')});
 $('oStart').addEventListener('click',hostStart);
 function hostStart(){
-if(!NET||NET.role!=='host'||NET.lobby.length<2)return;
-const L=NET.lobby;HUM=L.map(p=>newHum(p.id,p.team,p.label));ME=HUM.find(h=>h.id==='me');
+if(!NET||NET.role!=='host'||NET.lobby.length<2)return;if(ON_SERVER)lgApi('/api/game',{code:NET.code,started:true});
+const L=NET.lobby;HUM=L.map(p=>{const h=newHum(p.id,p.team,p.label);h.pid=p.pid;return h});ME=HUM.find(h=>h.id==='me');
 const homeT=L.find(p=>p.team==='H'),awayT=L.find(p=>p.team==='A');
 NET.started=true;
 startGame({online:true,mode:MODE,home:homeT?cleanTeam(homeT.t):MY,opp:awayT?cleanTeam(awayT.t,LEAGUE[0]):LEAGUE[Math.floor(Math.random()*LEAGUE.length)]});
@@ -1223,7 +1284,7 @@ const me=peers.find(p=>p.isMe&&p.sameTab);if(me)NET.me=me.peer;
 if(NET.role==='host'){
 const guests=peers.filter(p=>!p.isMe&&p.presence&&p.presence.role==='guest');
 if(!NET.started){
-let ch=false;for(const g of guests)if(!NET.lobby.some(l=>l.id===g.peer)&&NET.lobby.length<6){const t=cleanTeam(g.presence.team,LEAGUE[0]);const hc=NET.lobby.filter(l=>l.team==='H').length,ac=NET.lobby.length-hc;NET.lobby.push({id:g.peer,label:t.a,team:ac<hc?'A':'H',t});ch=true}
+let ch=false;for(const g of guests)if(!NET.lobby.some(l=>l.id===g.peer)&&NET.lobby.length<6){const t=cleanTeam(g.presence.team,LEAGUE[0]);const hc=NET.lobby.filter(l=>l.team==='H').length,ac=NET.lobby.length-hc;NET.lobby.push({id:g.peer,label:lgName(g.presence.tag)||t.a,team:ac<hc?'A':'H',t,pid:/^[0-9a-f]{12}$/.test(String(g.presence.pid))?g.presence.pid:null});ch=true}
 const before=NET.lobby.length;NET.lobby=NET.lobby.filter(l=>l.id==='me'||guests.some(g=>g.peer===l.id));if(ch||before!==NET.lobby.length)renderLobby();
 if(now-NET.sentAt>250){NET.sentAt=now;r.presence({role:'host',mode:MODE,lobby:NET.lobby.map(l=>[l.id==='me'?NET.me:l.id,l.label,l.team])}).catch(()=>{})}
 return;
@@ -1239,7 +1300,7 @@ S.paused=stale&&S.phase!=='over';$('net').textContent=stale?'Waiting for a frien
 if(now-NET.sentAt>30){NET.sentAt=now;r.presence({role:'host',mode:MODE,s:pack()}).catch(()=>{})}
 }else{
 const h=peers.find(p=>!p.isMe&&p.presence&&p.presence.role==='host');
-if(now-NET.sentAt>30){NET.sentAt=now;const I=localIn();r.presence({role:'guest',team:MY,i:{x:r2(I.x),y:r2(I.y),sp:I.sp},acts:NET.acts,hb:Math.floor(now/500)}).catch(()=>{})}
+if(now-NET.sentAt>30){NET.sentAt=now;const I=localIn();r.presence({role:'guest',team:MY,tag:LG.tag,pid:LG.me&&LG.me.pid,i:{x:r2(I.x),y:r2(I.y),sp:I.sp},acts:NET.acts,hb:Math.floor(now/500)}).catch(()=>{})}
 if(h){NET.lastHostT=now;const pr=h.presence;
 if(pr.s){
 if(!NET.started){NET.started=true;GUEST=true;ONLINE=true;GAME={online:true};$('menu').classList.add('hidden');S.camSnap=true;S.counted=false}
@@ -1289,7 +1350,7 @@ netTick(dt,now);
 if(S.phase==='replay')replayTick(dt);
 else if(!GUEST&&S.phase!=='title'&&S.phase!=='over'&&!S.paused)step(dt);
 setPad(mode());if(spBtn&&ME)spBtn.style.setProperty('--st',ME.st);
-uiTick(now);anim(dt,now);camera(dt);confettiTick(dt,now);crowdTick(dt,now);precipTick(dt,now);R3.render(scene,cam);
+uiTick(now);lgTick(now);anim(dt,now);camera(dt);confettiTick(dt,now);crowdTick(dt,now);precipTick(dt,now);R3.render(scene,cam);
 requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
