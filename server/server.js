@@ -73,4 +73,4 @@ ws.on('close',()=>leave(ws));
 });
 setInterval(()=>{for(const ws of wss.clients){if(!ws.alive){ws.terminate();continue}ws.alive=false;try{ws.ping()}catch(e){}}},15000);
 setInterval(()=>{const t=Date.now();for(const [ip,h] of hits)if(t-h.t>60000)hits.delete(ip)},60000);
-srv.listen(PORT,()=>console.log('pickup football listening on '+PORT));
+srv.listen(PORT,process.env.HOST||'0.0.0.0',()=>console.log('pickup football listening on '+PORT));

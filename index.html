@@ -103,7 +103,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offs
 .modes button.on{background:var(--y);color:#111;border-color:#fff}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 .mb{padding:12px 10px;border-radius:14px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);font-size:22px;font-weight:700;line-height:1.1;text-align:left}
-.mb small{display:block;font-size:13px;font-weight:500;opacity:.8;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px;font-weight:500;opacity:.8;margin-top:3px;overflow:hidden;line-height:1.2}
 .mb:first-child{background:var(--y);color:#111;border-color:#fff}
 .opts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;text-align:left;margin:12px 0;font-size:15px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -175,7 +175,7 @@ tr.me td{color:var(--y);font-weight:700}
 <button class="mb" data-go="season">Season<small id="seaHint">7 weeks + title game</small></button>
 <button class="mb" data-go="daily">Daily challenge<small id="dyHint">A new goal every day</small></button>
 <button class="mb" data-go="drill">Two-minute drill<small id="drHint">Score fast</small></button>
-<button class="mb" data-go="claude">vs Claude<small>Claude coaches the other team</small></button>
+<button class="mb" data-go="claude">vs Claude<small>Claude coaches them</small></button>
 <button class="mb hidden" data-go="board" id="mBoard">Leaderboard<small>Online rankings</small></button>
 <button class="mb" data-go="online">Play online<small>with friends, with a code</small></button>
 <button class="mb" data-go="team">My team<small id="myT">My Squad</small></button>

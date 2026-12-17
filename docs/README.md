@@ -4,7 +4,7 @@ A 3D pickup American football game for the phone browser: 7v7 or 3v3, solo again
 
 ## Play
 
-- Online server: http://147.189.170.175
+- Online server: https://147-189-170-175.sslip.io (http://147.189.170.175 redirects there)
 - Claude version: https://claude.ai/artifact/K31tJn2xakx3NWvBSeXAnR
 
 ## Run it yourself

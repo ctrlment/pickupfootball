@@ -1,0 +1,8 @@
+147-189-170-175.sslip.io {
+	encode gzip
+	reverse_proxy 127.0.0.1:8080
+}
+
+http://147.189.170.175 {
+	redir https://147-189-170-175.sslip.io{uri} permanent
+}

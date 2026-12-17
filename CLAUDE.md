@@ -13,7 +13,7 @@ Rules for all work in this repository:
 
 ## Deploy
 
-The ZAP-Hosting VPS (Debian 13, Ashburn, 147.189.170.175) checks `main` every 5 minutes through a ZAP schedule, pulls new commits and reruns `server/install.sh`. Pushing to `main` deploys.
+The ZAP-Hosting VPS (Debian 13, Ashburn, 147.189.170.175) checks `main` every 5 minutes through a ZAP schedule, pulls new commits and reruns `server/install.sh`. Pushing to `main` deploys. Caddy serves the game at https://147-189-170-175.sslip.io and proxies to Node on `127.0.0.1:8080`.
 
 ## Docs
 
@@ -25,3 +25,4 @@ The ZAP-Hosting VPS (Debian 13, Ashburn, 147.189.170.175) checks `main` every 5 
 - `docs/blueprints/004-advanced-ui-customize.md`: blueprint for the advanced UI and Customize screen.
 - `docs/blueprints/004-play-vs-claude.md`: blueprint for the vs Claude mode and its built-in fallback coach.
 - `docs/blueprints/005-online-hub-leaderboard.md`: blueprint for gamertags, ratings, who's online, open games and the leaderboard.
+- `docs/blueprints/006-https.md`: blueprint for HTTPS through Caddy on an sslip.io name, and the menu subtitle fix.
