@@ -4,5 +4,8 @@
 }
 
 http://147.189.170.175 {
-	redir https://147-189-170-175.sslip.io{uri} permanent
+	root * /opt/pf/repo/server
+	rewrite * /move.html
+	header Cache-Control no-store
+	file_server
 }

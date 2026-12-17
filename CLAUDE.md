@@ -25,4 +25,4 @@ The ZAP-Hosting VPS (Debian 13, Ashburn, 147.189.170.175) checks `main` every 5 
 - `docs/blueprints/004-advanced-ui-customize.md`: blueprint for the advanced UI and Customize screen.
 - `docs/blueprints/004-play-vs-claude.md`: blueprint for the vs Claude mode and its built-in fallback coach.
 - `docs/blueprints/005-online-hub-leaderboard.md`: blueprint for gamertags, ratings, who's online, open games and the leaderboard.
-- `docs/blueprints/006-https.md`: blueprint for HTTPS through Caddy on an sslip.io name, and the menu subtitle fix.
+- `docs/blueprints/006-https.md`: blueprint for HTTPS through Caddy on an sslip.io name, moving saved data from the old address, and the menu subtitle fix.

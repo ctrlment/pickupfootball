@@ -23,3 +23,11 @@ Serve the game over HTTPS so iPhones stop showing "Not Secure" and allow secure-
 ## Later
 
 - A real domain name: add a site block for it to `server/Caddyfile`.
+
+## Moving saved data
+
+Browsers keep saved data per address, so on the new address players started with a fresh key and their old gamertag showed as taken.
+
+1. `http://147.189.170.175` now serves `server/move.html` instead of a plain redirect. It reads every `pf_*` entry from that address's `localStorage` and sends the player to the HTTPS site with the data in the URL fragment (`#import=`, base64 JSON). Fragments are never sent to the server.
+2. On load, `index.html` writes those entries into the new address's storage once, sets `pf_moved`, and clears the fragment from the address bar. A second visit to the old link does not overwrite newer progress.
+3. Players who never played on the old address are just redirected.

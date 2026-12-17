@@ -280,6 +280,7 @@ const SWATCH=['#1f6feb','#0d1b3d','#e63946','#8d0801','#2a9d8f','#3a5a40','#ffd6
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,dist=(a,b)=>hyp(a.x-b.x,a.z-b.z),other=t=>t==='H'?'A':'H';
 const r2=v=>Math.round(v*100)/100,r1=v=>Math.round(v*10)/10;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+try{const h=location.hash;if(h.startsWith('#import=')){if(!localStorage.getItem('pf_moved')){const d=JSON.parse(decodeURIComponent(escape(atob(h.slice(8)))));for(const k in d)if(/^pf_[a-z_]+$/.test(k)&&typeof d[k]==='string')localStorage.setItem(k,d[k]);localStorage.setItem('pf_moved','1')}history.replaceState(null,'',location.pathname)}}catch(e){}
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const hexOk=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
 const lum=c=>{const n=parseInt(c.slice(1),16);return(.299*(n>>16)+.587*((n>>8)&255)+.114*(n&255))/255};
