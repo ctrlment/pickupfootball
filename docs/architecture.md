@@ -21,3 +21,8 @@
 - Serves `index.html` at `/` and `GET /health`.
 - WebSocket at `/ws`. Messages: `hello` (your peer id), `join` (room name), `p` (presence, relayed to the room), `left`.
 - Up to 12 sockets per room, 90 messages per second per socket, 16 KB per message, pings every 15 s to drop dead sockets.
+
+## vs Claude
+
+- Before each down the page sends the situation to Claude through the artifact `sample` capability and gets back a play, target, lob or bullet and throw delay on offense, or a coverage on defense, plus a trash-talk line.
+- Where `sample` is missing (the server copy), unavailable or slow, a built-in coach makes the call from down, distance and the player's throw tendencies.

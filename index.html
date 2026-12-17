@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Pickup football</title>
-<meta name="claude:search" content="A 3D pickup American football game for the phone browser, played 7 on 7 or 3 on 3, solo, through a season, a daily challenge or a two-minute drill, or online with friends using a join code. Call and flip plays, throw bullets or lobs, kick field goals on a timing meter, juke and dive, catch fire with hot streaks, earn coins to train players and unlock badges. Broadcast and all-22 cameras, play-by-play commentary, multi-angle replays, and rain, snow and night games on a park field with a crowd.">
+<meta name="claude:search" content="A 3D pickup American football game for the phone browser, played 7 on 7 or 3 on 3, solo, through a season, a daily challenge or a two-minute drill, or online with friends using a join code. Call and flip plays, throw bullets or lobs, kick field goals on a timing meter, juke and dive, catch fire with hot streaks, earn coins to train players and unlock badges. Broadcast and all-22 cameras, play-by-play commentary, multi-angle replays, and rain, snow and night games on a park field with a crowd. A Customize screen changes the accent color, scoreboard style, touch controls, end zones and ball.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -168,6 +168,7 @@ tr.me td{color:var(--y);font-weight:700}
 <button class="mb" data-go="season">Season<small id="seaHint">7 weeks + title game</small></button>
 <button class="mb" data-go="daily">Daily challenge<small id="dyHint">A new goal every day</small></button>
 <button class="mb" data-go="drill">Two-minute drill<small id="drHint">Score fast</small></button>
+<button class="mb" data-go="claude">vs Claude<small>Claude coaches the other team</small></button>
 <button class="mb" data-go="online">Play online<small>with friends, with a code</small></button>
 <button class="mb" data-go="team">My team<small id="myT">My Squad</small></button>
 <button class="mb" data-go="stats">Stats<small id="carHint">Career and records</small></button>
@@ -559,13 +560,14 @@ const err=(rr?Math.max(0,90-rr.thr)/25:CT[q.team]==='cpu'?D().err*.5:.4)*(S.hot[
 lx=clamp(lx,-21,21);lz=clamp(lz,-9,59);
 const d=hyp(lx-q.x,lz-q.z);
 Object.assign(S.B,{mode:'air',fx:q.x,fz:q.z,lx,lz,t:0,dur:Math.max(.35,d/bs),pk:o.lob?1.6+d*.2:.3+d*.065,lob:!!o.lob});
-S.target=r;S.sub='air';S.throwT=S.t;S.qbH=q;S.tried=new Set();if(q.team==='H'&&S.gs)S.gs.att++;sfx('throw');
+S.target=r;S.sub='air';S.throwT=S.t;S.qbH=q;if(ccOn()&&q.team==='H')CC.tend[lz-S.los>15?'deep':'short']++;S.tried=new Set();if(q.team==='H'&&S.gs)S.gs.att++;sfx('throw');
 }
 function cpuQB(p,dt){
 if(S.sub!=='pass')return seek(p,p.x,p.z,0,16,dt);
 const R=T[other(S.poss)].find(o=>o.role==='R'),rd=dist(p,R);
 if(S.t>rushT()&&rd<3.2){const sx=p.x>=R.x?1:-1;seek(p,clamp(p.x+sx*5,-17,17),Math.min(p.z,S.los-2),p.spd,18,dt,.1)}
 else seek(p,p.x0,S.los-6.5,3.5,10,dt,.5);
+if(S.cc&&S.poss==='A'){const r=T.A.find(q=>q.role===S.cc.role);if(r&&(S.t>=S.cc.delay||(rd<1.6&&S.t>rushT()))){throwBall(p,r,{lob:S.cc.lob});S.cc=null}if(S.t<5.6)return}
 if(S.t<S.nextEval)return;S.nextEval=S.t+.12;
 let best=null;const dd=D();
 for(const r of elig(S.poss)){
@@ -687,7 +689,7 @@ sub=g>0?`Gain of ${g}`:g<0?`Loss of ${-g}`:'No gain';buzz(30);sfx('tag');
 }
 if(!drive&&S.down>4){m='TURNOVER ON DOWNS';sub='';drive=true;gf=other(P)}
 sfx('whistle');
-msg(m,sub,gf,1700);
+msg(m,sub,gf,1700);ccLog(m,sub);
 {const q=S.qbH||qb(),tg=S.target,ps=S.pk==='pass';let ln='';
 if(r.k==='td'){ln=turn?`${nm(c)} jumps the route and takes it to the house!`:ps?`${nm(q)} finds ${nm(c)}, ${Math.round(GOAL-S.los)} yards for the score!`:`${nm(c)} keeps it and finds the end zone!`;S.celeb={p:c};if(r.team===LT){ach('td1');if(turn)ach('pick6')}}
 else if(turn)ln=`Picked off by ${nm(c)}! ${TEAMS[c.team].a} take over.`;
@@ -717,6 +719,34 @@ if(S.poss===t){const order=[qb(),...REC().map(r=>T[t].find(p=>p.role===r))];hs.f
 else{const pri=MODE===7?DEFPRI7:DEFPRI3;hs.forEach(h=>{const p=T[t].find(q=>!used.has(q)&&q.role===pri.find(r=>T[t].some(x=>!used.has(x)&&x.role===r)));h.p=p||null;used.add(p)})}
 hs.forEach(h=>{h.jk=0;h.dv=0;h.dvr=0})}
 }
+const CLAUDE_T={n:'Claude',a:'CLD',c1:'#d97757',c2:'#1f1e1d',r:80};
+const CC={api:null,ok:true,busy:0,hist:[],tend:{deep:0,short:0}};
+const ccOn=()=>!!(GAME&&GAME.claude);
+function routeDepth(name){const R=ROUTES[name];return R?Math.max(...R.p.map(q=>q[1])):0}
+function ccPickTarget(play,deep){const opts=REC().map(r=>({r,d:routeDepth(play.r[r])}));const pool=opts.filter(o=>deep?o.d>=20:o.d<12);const src=pool.length?pool:opts;return src[Math.floor(Math.random()*src.length)].r}
+function ccLocalOff(){const tg=S.ltg-S.los,toGoal=GOAL-S.los,pk=a=>a[Math.floor(Math.random()*a.length)];let pi,deep=false,delay=1.4;
+if(toGoal<=8){pi=pk([1,6,10]);delay=1.1}else if(tg>=10&&S.down>=3){pi=pk([0,11,2]);deep=true;delay=1.9}else if(tg<=5){pi=pk([6,10,1]);delay=1}else{pi=pk([4,3,7,5,8]);deep=Math.random()<.3;delay=deep?1.9:1.4}
+if(S.lastUserCall==='blitz')delay=Math.min(delay,1.1);return {play:pi,role:ccPickTarget(PLAYS[pi],deep),lob:deep,delay,flip:Math.random()<.5}}
+function ccLocalDef(){const tg=S.ltg-S.los,toGoal=GOAL-S.los,t=CC.tend,tot=t.deep+t.short+1,r=Math.random();
+if(toGoal<=8)return r<.5?'man':'blitz';if(S.down>=3&&tg>=10)return r<.6?'zone':'prev';if(t.deep/tot>.45)return r<.6?'zone':'prev';if(t.short/tot>.6)return r<.6?'press':'man';return r<.3?'zone':r<.55?'press':r<.75?'man':'blitz'}
+async function ccAsk(kind){
+if(!CC.ok)return null;
+try{if(!CC.api){if(!window.claude||typeof window.claude.use!=='function'){CC.ok=false;return null}CC.api=await window.claude.use('sample');if(!CC.api){CC.ok=false;return null}}
+const sit={opponent:TEAMS.H.n,mode:`${MODE}v${MODE}`,down:S.down,toGo:S.ltg>=GOAL?'goal':Math.round(S.ltg-S.los),yardsToEndZone:Math.round(GOAL-S.los),score:{claude:S.score.A,opponent:S.score.H},drive:`${Math.min(S.drives[S.poss]+1,DRIVES)} of ${DRIVES}`,weather:WX,recentPlays:CC.hist.slice(-6),opponentThrows:CC.tend};
+const head='You are Claude, coaching team A in a pickup flag football video game against a human. Win, and keep it fun.';
+const ask=kind==='off'?`${head} You are on OFFENSE. Playbook (index, name, then each receiver role and route):\n${PLAYS.map((p,i)=>`${i} ${p.n}: `+REC().map(r=>`${r}=${p.r[r]}`).join(' ')).join('\n')}\nRoutes go, seam, fade, post, corner, wheel and pcorner are deep; slant, in, out, cross, drag and deep are intermediate; sit, hitch, curl, stick, flat, check and bubble are short. Lobs suit deep throws, bullets suit short ones. delay is seconds after the snap before the throw: 1.0 quick, 1.5 normal, 2.0 deep. A rusher arrives after 3 s, or 1.5 s on a blitz. flip mirrors the play.\nSituation: ${JSON.stringify(sit)}\nReply with JSON only: {"play":index,"target":"one of ${REC().join('|')}","lob":true|false,"delay":number,"flip":true|false,"line":"one short playful trash-talk line under 70 characters"}`:`${head} You are on DEFENSE. Pick a coverage: man, press, zone, blitz or prev (prevent).\nSituation: ${JSON.stringify(sit)}\nReply with JSON only: {"coverage":"man|press|zone|blitz|prev","line":"one short playful trash-talk line under 70 characters"}`;
+const r=await CC.api.json(ask,{modelTier:'quick'});return r&&typeof r==='object'?r:null}
+catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited'||e.code==='capability_removed'))CC.ok=false;return null}}
+function ccLine(l){if(typeof l==='string'&&l.trim())say('Claude: '+l.replace(/\s+/g,' ').trim().slice(0,80))}
+function ccApplyOff(o,line,id){if(CC.busy!==id||S.phase!=='presnap'||S.poss!=='A')return;S.ccWait=false;$('net').textContent='';S.play=PLAYS[o.play];S.flip=!!o.flip;align();pressAlign();assignHumans();S.cc={role:o.role,lob:!!o.lob,delay:o.delay};ccLine(line)}
+function ccPresnap(){
+const id=++CC.busy;S.cc=null;
+if(S.poss==='A'){if(S.cpuKick)return;S.play=null;S.ccWait=true;if(CC.ok)$('net').textContent='Claude is calling the play…';
+const fb=setTimeout(()=>{if(CC.busy===id&&S.ccWait)ccApplyOff(ccLocalOff(),null,id)},7000);
+ccAsk('off').then(r=>{clearTimeout(fb);if(CC.busy!==id||!S.ccWait)return;let o=null;if(r){const pi=Math.round(+r.play),role=String(r.target||'');if(PLAYS[pi]&&REC().includes(role))o={play:pi,role,lob:!!r.lob,delay:clamp(+r.delay||1.4,.9,2.6),flip:!!r.flip}}ccApplyOff(o||ccLocalOff(),r&&r.line,id)})}
+else{S.dcall=ccLocalDef();align();pressAlign();assignHumans();ccAsk('def').then(r=>{if(CC.busy!==id||S.phase!=='presnap'||S.poss!=='H')return;if(r&&DC.some(d=>d[0]===r.coverage)){S.dcall=r.coverage;align();pressAlign();assignHumans()}if(r)ccLine(r.line)})}
+}
+function ccLog(m,sub){if(!ccOn())return;CC.hist.push(`${S.poss==='A'?'Claude':'Opponent'} ran ${S.play?S.play.n:'a play'} vs ${S.dcall}: ${m}${sub?' '+sub:''}`);if(CC.hist.length>10)CC.hist.shift()}
 function presnap(){
 S.phase='presnap';S.sub=null;S.carrier=null;S.target=null;S.pk='none';S.rec=[];S.qbH=null;S.pendRp=null;
 const d=other(S.poss);
@@ -727,10 +757,11 @@ assignHumans();
 hud();
 S.cpuKick=false;if(CT[S.poss]==='cpu'&&S.down===4){const fd=fgDist(),tg=S.ltg-S.los;S.cpuKick=fd<=48&&(tg>3||fd<=32);if(S.cpuKick)msg('FIELD GOAL UNIT',`${fd}-yard try coming`,null,1500)}
 if(S.otMsg){msg('OVERTIME','One more drive each',null,1800);S.otMsg=false}
+if(ccOn())ccPresnap();
 }
 function doSnap(){
 if(S.phase!=='presnap'||!S.play)return;
-S.phase='live';S.sub='pass';S.t=0;S.nextEval=1.1;S.grace=0;
+S.phase='live';S.sub='pass';S.t=0;S.nextEval=1.1;S.grace=0;if(ccOn()){$('net').textContent='';if(S.poss==='A')S.lastUserCall=S.dcall}
 for(const p of T[S.poss])if(numOf(p.role)){p.path=buildPath(p.role,S.play.r[p.role],p.x,p.z,S.flip);p.s=0;p.jam=0}
 for(const p of T[other(S.poss)])if(p.man){p.zx=clamp(p.man.x*(MODE===7?.8:.6),-14,14);p.zz=S.los+(MODE===3?11:p.role==='CB'?8:p.role==='N'?10:5);if(S.dcall==='press'&&dist(p,p.man)<3)p.man.jam=1}
 assignHumans();
@@ -992,7 +1023,7 @@ segs('oCam',CAMS,PREF.cam,v=>{PREF.cam=v;savePref();S.camSnap=true});
 }
 const rec=t=>`${t.w}-${t.l}`;
 document.querySelectorAll('#modes button').forEach(b=>b.addEventListener('click',()=>{setMode(+b.dataset.m);setPossession('H');align();S.camSnap=true;refreshMain()}));
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='quick')startGame({opp:LEAGUE[Math.floor(Math.random()*LEAGUE.length)]});if(g==='team')openTeam();if(g==='season')openSeason();if(g==='stats')openStats();if(g==='roster')openRoster();if(g==='drill')startGame({opp:LEAGUE[3],drill:true});if(g==='daily'){const dy=daily();startGame({opp:dy.opp,wx:dy.wx,mode:dy.mode,daily:dy,diff:dy.diff})}if(g==='online'){show('vOnline');netUI('idle','')}}));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='claude')startGame({opp:CLAUDE_T,claude:true});if(g==='quick')startGame({opp:LEAGUE[Math.floor(Math.random()*LEAGUE.length)]});if(g==='team')openTeam();if(g==='season')openSeason();if(g==='stats')openStats();if(g==='roster')openRoster();if(g==='drill')startGame({opp:LEAGUE[3],drill:true});if(g==='daily'){const dy=daily();startGame({opp:dy.opp,wx:dy.wx,mode:dy.mode,daily:dy,diff:dy.diff})}if(g==='online'){show('vOnline');netUI('idle','')}}));
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>{refreshMain();show('vMain')}));
 
 function startGame(o){
@@ -1004,6 +1035,7 @@ S.cpuMul=(ONLINE?1:.9+(TEAMS.A.r-60)/200)*D().m;
 if(o.mode)setMode(o.mode);
 applyWeather(o.wx||pickWeather());o.wx=WX;
 teamLooks();
+if(o.claude){CC.hist=[];CC.tend={deep:0,short:0};CC.busy++;S.cc=null;S.lastUserCall=''}
 Object.assign(S,{score:{H:0,A:0},drives:{H:0,A:0},over:false,otMsg:false,los:START,down:1,ltg:START+15,camSnap:true,dpref:{H:'man',A:'man'},paused:false,counted:false,potg:null,rp:null,lvlog:[],clock:o.drill?120:0,mo:{H:0,A:0},hot:{H:false,A:false},maxDef:0,newAch:[],earn:0,dailyOk:false,drillNet:0,drillBest:false,kick:null,celeb:null,flip:false,gs:{att:0,comp:0,pyd:0,ptd:0,int:0,ryd:0,dint:0,tags:0,long:0}});
 for(const h of HUM){h.st=1;h.jk=h.jcd=h.dv=h.dvr=0}
 setPossession('H');$('menu').classList.add('hidden');$('over').classList.add('hidden');presnap();crowdLevel();sfx('whistle');
