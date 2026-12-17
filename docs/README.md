@@ -1,6 +1,6 @@
 # Pickup Football
 
-A 3D pickup American football game for the phone browser: 7v7 or 3v3, solo against the computer, a seven-week season with player ratings, or online with up to 6 friends.
+A 3D pickup American football game for the phone browser: 7v7 or 3v3, solo against the computer, a seven-week season with player ratings, a daily challenge, a two-minute drill, or online with up to 6 friends. Field goals, coins and training, badges, camera options, commentary and replays.
 
 ## Play
 
