@@ -464,7 +464,7 @@ const err=rr?Math.max(0,90-rr.thr)/25:CT[q.team]==='cpu'?D().err*.5:.4,a=Math.ra
 lx=clamp(lx,-21,21);lz=clamp(lz,-9,59);
 const d=hyp(lx-q.x,lz-q.z);
 Object.assign(S.B,{mode:'air',fx:q.x,fz:q.z,lx,lz,t:0,dur:Math.max(.35,d/bs),pk:o.lob?1.6+d*.2:.3+d*.065,lob:!!o.lob});
-S.target=r;S.sub='air';S.throwT=S.t;S.qbH=q;if(q.team==='H'&&S.gs)S.gs.att++;sfx('throw');
+S.target=r;S.sub='air';S.throwT=S.t;S.qbH=q;S.tried=new Set();if(q.team==='H'&&S.gs)S.gs.att++;sfx('throw');
 }
 function cpuQB(p,dt){
 if(S.sub!=='pass')return seek(p,p.x,p.z,0,16,dt);
@@ -541,18 +541,20 @@ const B=S.B,r=S.target,L={x:B.lx,z:B.lz},dR=dist(r,L);
 let df=null,dD=99;for(const o of T[other(S.poss)]){const d=dist(o,L)-(o.dive===1?.6:0);if(d<dD){dD=d;df=o}}
 B.mode='held';
 const rr=rated(r),cthA=(rr?(rr.cth-75)/250:0)-(WX==='rain'?.06:WX==='snow'?.03:0);
-const reach=B.lob?.9:1.1;
-if(dD<reach&&dD<dR){
-const base=ctrlBy(df)?.6:CT[df.team]==='cpu'?D().int:.28;
-if(Math.random()<base*(B.lob?.7:1.1))return grab(df,'INTERCEPTION!',true);
-sfx('tag');return endPlay({k:'inc',m:'BROKEN UP'});
+const hum=ctrlBy(df),reach=(B.lob?1.1:1.3)+(hum?.2:0);
+if(dD<reach&&dD<=dR+.25){
+const base=hum?.6:CT[df.team]==='cpu'?D().int:.3,ip=base*(B.lob?.8:1.1)*(dD<dR?1:.7),x=Math.random();
+if(x<ip)return grab(df,'INTERCEPTION!',true);
+if(x<ip+.4){xp(df,8);sfx('tag');return endPlay({k:'inc',m:'BROKEN UP'})}
 }
-if(dR<1.8&&Math.random()<(dD<1.6?.6:.95)+cthA)return grab(r,'',false);
-endPlay({k:'inc',m:dR<1.8?'DROPPED':'INCOMPLETE'});
+const cover=dD<2.4?clamp(.5+(dD-1)*.25,.5,.85):.95;
+if(dR<1.8&&Math.random()<cover+cthA)return grab(r,'',false);
+if(dR<1.8&&dD<2.4)xp(df,4);
+endPlay({k:'inc',m:dR<1.8?(dD<2.4?'BROKEN UP':'DROPPED'):'INCOMPLETE'});
 }
 function ball(dt){
 const B=S.B;
-if(B.mode==='air'){B.t+=dt;const f=Math.min(1,B.t/B.dur);B.x=B.fx+(B.lx-B.fx)*f;B.z=B.fz+(B.lz-B.fz)*f;B.y=2-.7*f+B.pk*4*f*(1-f);if(f>=1)resolve();return}
+if(B.mode==='air'){B.t+=dt;const f=Math.min(1,B.t/B.dur);B.x=B.fx+(B.lx-B.fx)*f;B.z=B.fz+(B.lz-B.fz)*f;B.y=2-.7*f+B.pk*4*f*(1-f);if(f<1&&B.t>.18&&B.y<2.7){for(const o of T[other(S.poss)]){if(S.tried.has(o)||hyp(o.x-B.x,o.z-B.z)>(o.dive===1?1.3:.75))continue;S.tried.add(o);const p=(ctrlBy(o)?.5:D().int*1.2)+(o.dive===1?.15:0),x=Math.random();if(x<p){B.lx=B.x;B.lz=B.z;return grab(o,'INTERCEPTION!',true)}if(x<p+.35){xp(o,8);sfx('tag');B.lx=B.x;B.lz=B.z;return endPlay({k:'inc',m:'TIPPED'})}}}if(f>=1)resolve();return}
 const h=S.carrier||(S.sub==='pass'?qb():null);if(h){B.x=h.x+Math.sin(h.rot)*.3;B.z=h.z+Math.cos(h.rot)*.3;B.y=1.25}
 }
 function tagR(o){return o.dive===1?1.4:.85}
@@ -696,7 +698,7 @@ const air=S.phase==='replay'?!!S.rpAir:B.mode==='air'&&S.phase==='live';
 if(air){if(S.phase!=='replay')ballM.rotation.y=Math.atan2(B.lx-B.fx,B.lz-B.fz);ballM.rotation.z+=dt*18}
 else ballM.rotation.set(0,S.carrier?S.carrier.rot:0,0);
 if(air){S.tr=(S.tr||0)+1;const m=trail[S.tr%trail.length];m.position.set(B.x,B.y,B.z);m.visible=true;trail.forEach((t,i)=>{const age=(S.tr-i+trail.length*10)%trail.length;t.scale.setScalar(Math.max(.1,1-age/trail.length))})}else trail.forEach(t=>t.visible=false);
-landRing.visible=air&&S.phase!=='replay';if(landRing.visible)landRing.position.set(B.lx,.04,B.lz);
+landRing.visible=air&&S.phase!=='replay';if(landRing.visible){landRing.position.set(B.lx,.04,B.lz);let dd=99;for(const o of T[other(S.poss)])dd=Math.min(dd,hyp(o.x-B.lx,o.z-B.lz));landRing.material.color.set(dd<1.5?'#ff5a5f':'#ffffff')}
 const u=ME&&ME.p,ringOn=S.phase==='live'||S.phase==='presnap';userRing.visible=!!u&&ringOn;
 if(u){userRing.position.set(u.x,.04,u.z);userRing.scale.setScalar(1+Math.sin(now/150)*.06)}
 let k=0;for(const h of HUM){if(h===ME||!h.p||h.team!==LT||!ringOn)continue;const m=mateRings[k++];if(!m)break;m.visible=true;m.position.set(h.p.x,.035,h.p.z)}for(;k<mateRings.length;k++)mateRings[k].visible=false;

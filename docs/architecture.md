@@ -5,6 +5,7 @@
 - One `requestAnimationFrame` loop: network, simulation step (host only), ball and rule checks, UI, animation, camera, render. Frame time is capped at 33 ms.
 - Phases: presnap, live (pass, air, run), dead, replay, over.
 - Routes are waypoint polylines, so receiver positions are predictable and the QB can lead throws exactly. Bullets fly at 1.12x base speed (21 yd/s), lobs at 0.78x on a high arc.
+- Pass defense: defenders near the ball's low flight path get one try per throw to pick or tip it; at the landing spot a nearby defender can pick or break it up, and tight coverage lowers the catch chance. The landing ring turns red when a defender is in position.
 - Defensive calls: man, press, zone, blitz, prevent. CPU QB scores receivers by how open the landing spot is and throws when the score clears a bar that drops over time.
 - Saves in `localStorage`: `pf_team`, `pf_roster`, `pf_season`, `pf_career`, `pf_prefs`.
 

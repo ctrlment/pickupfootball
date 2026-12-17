@@ -20,3 +20,4 @@ The ZAP-Hosting VPS (Debian 13, Ashburn, 147.189.170.175) checks `main` every 5 
 - `docs/README.md`: what the game is, how to play, how to run it.
 - `docs/architecture.md`: how the game and the online sync are built.
 - `docs/blueprints/001-dedicated-server.md`: blueprint for the VPS game server and auto-deploy.
+- `docs/blueprints/002-defensive-pass-rewards.md`: blueprint for in-flight picks, tips and tight-coverage breakups.
