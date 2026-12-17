@@ -1,0 +1,16 @@
+[Unit]
+Description=Pickup Football game server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/pf/repo/server
+ExecStart=/usr/bin/node /opt/pf/repo/server/server.js
+Environment=PORT=80
+User=nobody
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,22 @@
+# Pickup Football
+
+Rules for all work in this repository:
+
+- No comments anywhere in code. Comments and documentation live only in `docs/`.
+- Every piece of work needs a blueprint in `docs/blueprints/` and a tracking issue before it is done.
+- Keep this file listing every file in `docs/`.
+
+## Layout
+
+- `index.html`: the whole game, one file, three.js r128 from cdnjs.
+- `server/`: Node.js server that serves `index.html` and relays online play over WebSocket at `/ws`.
+
+## Deploy
+
+The ZAP-Hosting VPS (Debian 13, Ashburn, 147.189.170.175) checks `main` every 5 minutes through a ZAP schedule, pulls new commits and reruns `server/install.sh`. Pushing to `main` deploys.
+
+## Docs
+
+- `docs/README.md`: what the game is, how to play, how to run it.
+- `docs/architecture.md`: how the game and the online sync are built.
+- `docs/blueprints/001-dedicated-server.md`: blueprint for the VPS game server and auto-deploy.
