@@ -11,7 +11,7 @@ Make the server version feel like an online game: names, rankings, who's on, and
 3. Who's online: the page pings every 20 s; anyone seen in the last 45 s counts as online.
 4. Open games: while hosting, the host advertises the code every 3 s unless it's private; entries expire after 10 s or when the game starts. Guests tap JOIN instead of typing the code.
 5. Recent results: the last 30 results are kept; the latest shows under the title on the main menu.
-6. Leaderboard screen: top 50 by rating with W-L and points per game, your row pinned if you're lower, plus recent results.
+6. Leaderboard screen, opened from a Leaderboard button on the main menu (server version only) or from Play online: top 50 by rating with W-L and points per game, your row pinned if you're lower, plus recent results.
 7. Results are reported by the host at game over with a unique game id. The server checks that the reporter played, every player exists and was online in the last 3 minutes, the teams don't overlap and scores are 0 to 200.
 
 ## Server

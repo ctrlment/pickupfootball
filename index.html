@@ -176,6 +176,7 @@ tr.me td{color:var(--y);font-weight:700}
 <button class="mb" data-go="daily">Daily challenge<small id="dyHint">A new goal every day</small></button>
 <button class="mb" data-go="drill">Two-minute drill<small id="drHint">Score fast</small></button>
 <button class="mb" data-go="claude">vs Claude<small>Claude coaches the other team</small></button>
+<button class="mb hidden" data-go="board" id="mBoard">Leaderboard<small>Online rankings</small></button>
 <button class="mb" data-go="online">Play online<small>with friends, with a code</small></button>
 <button class="mb" data-go="team">My team<small id="myT">My Squad</small></button>
 <button class="mb" data-go="stats">Stats<small id="carHint">Career and records</small></button>
@@ -1032,7 +1033,7 @@ segs('oCam',CAMS,PREF.cam,v=>{PREF.cam=v;savePref();S.camSnap=true});
 }
 const rec=t=>`${t.w}-${t.l}`;
 document.querySelectorAll('#modes button').forEach(b=>b.addEventListener('click',()=>{setMode(+b.dataset.m);setPossession('H');align();S.camSnap=true;refreshMain()}));
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='claude')startGame({opp:CLAUDE_T,claude:true});if(g==='quick')startGame({opp:LEAGUE[Math.floor(Math.random()*LEAGUE.length)]});if(g==='team')openTeam();if(g==='season')openSeason();if(g==='stats')openStats();if(g==='roster')openRoster();if(g==='drill')startGame({opp:LEAGUE[3],drill:true});if(g==='daily'){const dy=daily();startGame({opp:dy.opp,wx:dy.wx,mode:dy.mode,daily:dy,diff:dy.diff})}if(g==='online'){show('vOnline');netUI('idle','');lgOpen()}}));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='claude')startGame({opp:CLAUDE_T,claude:true});if(g==='quick')startGame({opp:LEAGUE[Math.floor(Math.random()*LEAGUE.length)]});if(g==='team')openTeam();if(g==='season')openSeason();if(g==='stats')openStats();if(g==='roster')openRoster();if(g==='drill')startGame({opp:LEAGUE[3],drill:true});if(g==='daily'){const dy=daily();startGame({opp:dy.opp,wx:dy.wx,mode:dy.mode,daily:dy,diff:dy.diff})}if(g==='online'){show('vOnline');netUI('idle','');lgOpen()}if(g==='board'){LG.from='main';if(LG.me)lgBoard();else{show('vOnline');netUI('idle','');lgOpen()}}}));
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>{refreshMain();show('vMain')}));
 
 function startGame(o){
@@ -1214,9 +1215,9 @@ $('oTagSave').addEventListener('click',async()=>{const n=lgName($('oTagIn').valu
 $('oTagIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('oTagSave').click()});
 $('oGames').addEventListener('click',e=>{const b=e.target.closest('[data-code]');if(!b||lgNeedTag())return;openNet('guest',b.dataset.code)});
 $('oPriv').addEventListener('change',e=>{LG.priv=!!e.target.checked});
-$('oBoard').addEventListener('click',lgBoard);
-$('bBack').addEventListener('click',()=>{show('vOnline');lgOpen()});
-if(ON_SERVER){$('oHub').classList.remove('hidden');if(LG.tag)lgHello(LG.tag).then(()=>lgRefresh());else lgRefresh()}
+$('oBoard').addEventListener('click',()=>{LG.from='online';lgBoard()});
+$('bBack').addEventListener('click',()=>{if(LG.from==='main'){refreshMain();show('vMain')}else{show('vOnline');lgOpen()}});
+if(ON_SERVER){$('oHub').classList.remove('hidden');$('mBoard').classList.remove('hidden');if(LG.tag)lgHello(LG.tag).then(()=>lgRefresh());else lgRefresh()}
 function genCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
 async function openNet(role,code){
 netUI(role==='host'?'wait':'idle','Connecting…');if(role==='host'){$('oShow').textContent=code;$('oLob').innerHTML='';$('oStart').classList.add('hidden')}
